@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Tavora — Interactive Prototype</title>
+<style>
+:root{--bg:#f5f4ef;--card:#fff;--ink:#20231f;--muted:#73786f;--accent:#426b54;--line:#e4e5dc}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif}
+header{padding:22px 18px 12px;max-width:760px;margin:auto}header h1{margin:0;font-size:28px}header p{margin:3px 0;color:var(--muted)}
+main{max-width:760px;margin:auto;padding:8px 16px 100px}.screen{display:none}.screen.active{display:block}
+h2{font-size:22px;margin:14px 0 5px}h3{font-size:17px;margin:0 0 5px}.muted{color:var(--muted);font-size:14px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.card{background:var(--card);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0}
+.tile{min-height:112px;text-align:left;cursor:pointer}.tile b{display:block;margin:8px 0 3px}.emoji{font-size:25px}
+button,.button{border:0;border-radius:12px;background:var(--accent);color:white;padding:12px 15px;font-weight:650;cursor:pointer;font-size:15px}
+button.secondary{background:#e9eee9;color:var(--accent);border:1px solid #d8e2d9}
+input,textarea,select{width:100%;padding:13px;border:1px solid var(--line);border-radius:12px;background:white;color:var(--ink);font:inherit;margin:7px 0}
+textarea{min-height:80px}.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.row>*{flex:1}.pill{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:30px;padding:9px 12px}.pill.selected{background:#e2eee5;border-color:var(--accent);color:var(--accent)}
+nav{position:fixed;bottom:0;left:0;right:0;background:#fff;border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:transparent;color:var(--muted);padding:9px 13px;font-size:13px;flex:1;max-width:150px}nav button.active{background:#e8eee8;color:var(--accent)}
+.recipe{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}.recipe button{white-space:nowrap}.small{font-size:12px;color:var(--muted)}
+img.preview{width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+@media(max-width:420px){.grid{gap:8px}.tile{padding:12px}nav button{padding:8px 5px;font-size:12px}}
+</style>
+</head>
+<body>
+<header><h1>Tavora</h1><p>Your food, your way.</p></header>
+<main>
+<section id="home" class="screen active">
+<h2>What would you like to do?</h2><p class="muted">A food companion for ideas, ingredients and meals.</p>
+<div class="grid">
+<button class="card tile" onclick="go('scan')"><span class="emoji">📷</span><b>Scan food</b><span class="muted">Explore a meal from a photo</span></button>
+<button class="card tile" onclick="go('ai')"><span class="emoji">✨</span><b>AI mode</b><span class="muted">Ask food and cooking questions</span></button>
+<button class="card tile" onclick="go('creator')"><span class="emoji">🥗</span><b>Meal creator</b><span class="muted">Find recipes by ingredient or dish</span></button>
+<button class="card tile" onclick="go('discover')"><span class="emoji">🍽️</span><b>Discover recipes</b><span class="muted">Browse meal inspiration</span></button>
+<button class="card tile" onclick="go('community')"><span class="emoji">💬</span><b>Community</b><span class="muted">Share food ideas</span></button>
+<button class="card tile" onclick="go('saved')"><span class="emoji">🔖</span><b>Saved meals</b><span class="muted">Your bookmarked recipes</span></button>
+</div>
+<div class="card"><h3>Your food preference</h3><p class="muted">Choose what kind of meal ideas you prefer. You can change this any time.</p><div class="row" id="goals">
+<button class="pill" onclick="setGoal(this,'Bulking')">Bulking</button><button class="pill" onclick="setGoal(this,'Cutting')">Cutting</button><button class="pill" onclick="setGoal(this,'Staying lean')">Staying lean</button><button class="pill selected" onclick="setGoal(this,'None')">None</button>
+</div></div>
+</section>
+<section id="scan" class="screen"><h2>Scan food</h2><p class="muted">Choose a meal photo to try the demo flow.</p><input type="file" accept="image/*" id="photo"><div id="photoout"></div><div class="card"><b>Nutrition preview</b><p class="muted">In the full app, Tavora would estimate what is in the photo. This prototype does not analyse images or calculate real nutrition.</p><p>Example detected meal: chicken, rice and vegetables.</p><button onclick="alert('Demo only: real photo analysis will be connected in a later build.')">Try example analysis</button></div></section>
+<section id="ai" class="screen"><h2>AI mode</h2><p class="muted">Ask a cooking or food question.</p><textarea id="ask" placeholder="e.g. What can I make with rice and eggs?"></textarea><button onclick="askAI()">Ask Tavora</button><div id="answer" class="card" hidden></div></section>
+<section id="creator" class="screen"><h2>Meal creator</h2><p class="muted">Search for an ingredient, meal type or specific dish — or enter ingredients you already have.</p>
+<input id="mealquery" placeholder="Try chicken breast, high-protein lunch, chicken Alfredo">
+<div class="row"><button onclick="searchMeals()">Find meals</button><button class="secondary" onclick="document.getElementById('mealquery').value='';searchMeals()">Clear</button></div>
+<div class="row" style="margin:8px 0"><button class="pill" onclick="quick('chicken breast')">Chicken breast</button><button class="pill" onclick="quick('high-protein lunch')">High-protein lunch</button><button class="pill" onclick="quick('chicken Alfredo')">Chicken Alfredo</button></div>
+<textarea id="ingredients" placeholder="Or list what you have: e.g. eggs, spinach, rice"></textarea><button class="secondary" onclick="searchIngredients()">Use my ingredients</button>
+<div id="mealresults"></div></section>
+<section id="discover" class="screen"><h2>Discover recipes</h2><p class="muted">A few ideas to get started.</p><div id="discoverlist"></div></section>
+<section id="community" class="screen"><h2>Community</h2><p class="muted">A small demo feed. Posts are only stored in this browser session.</p><textarea id="posttext" placeholder="Share a meal idea..."></textarea><button onclick="addPost()">Post</button><div id="posts"></div></section>
+<section id="saved" class="screen"><h2>Saved meals</h2><div id="savedlist"></div></section>
+<section id="profile" class="screen"><h2>Your profile</h2><div class="card"><h3>Food preference</h3><p class="muted">Choose what you'd like Tavora to prioritise in suggestions.</p><div class="row" id="profilegoals"><button class="pill" onclick="setGoal(this,'Bulking')">Bulking</button><button class="pill" onclick="setGoal(this,'Cutting')">Cutting</button><button class="pill" onclick="setGoal(this,'Staying lean')">Staying lean</button><button class="pill selected" onclick="setGoal(this,'None')">None</button></div></div><div class="card"><h3>Preferences</h3><label>Dietary preference</label><select><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Halal</option></select><label>Allergies or ingredients to avoid</label><input placeholder="Add any ingredients to avoid"><p class="small">Always check food packaging and ingredient labels. This demo cannot verify allergens or cross-contamination.</p><label><input type="checkbox" style="width:auto"> Keep my profile private</label></div></section>
+</main>
+<nav><button class="active" data-page="home" onclick="go('home',this)">⌂ Home</button><button data-page="discover" onclick="go('discover',this)">Discover</button><button data-page="community" onclick="go('community',this)">Community</button><button data-page="profile" onclick="go('profile',this)">Profile</button></nav>
+<script>
+const recipes=[
+{name:'Chicken & Rice Bowl',ingredients:['chicken breast','rice','broccoli','olive oil'],tags:['high-protein','lunch','dinner'],desc:'Seasoned chicken with rice and vegetables.'},
+{name:'Creamy Chicken Alfredo',ingredients:['chicken breast','pasta','cream','parmesan','garlic'],tags:['lunch','dinner','pasta'],desc:'Creamy pasta with tender chicken.'},
+{name:'Chicken Fajita Wraps',ingredients:['chicken breast','tortillas','peppers','onion'],tags:['lunch','dinner'],desc:'Chicken, peppers and onions in warm wraps.'},
+{name:'Chicken Salad',ingredients:['chicken breast','lettuce','tomato','cucumber'],tags:['lunch','fresh'],desc:'A fresh salad topped with chicken.'},
+{name:'Salmon Rice Bowl',ingredients:['salmon','rice','cucumber','soy sauce'],tags:['lunch','dinner'],desc:'Salmon with rice and fresh vegetables.'},
+{name:'Creamy Mushroom Pasta',ingredients:['mushrooms','pasta','cream','garlic'],tags:['dinner','pasta'],desc:'A simple creamy mushroom pasta.'},
+{name:'Egg & Avocado Toast',ingredients:['eggs','avocado','bread'],tags:['breakfast','lunch'],desc:'Toast topped with egg and avocado.'}
+];
+let saved=[],goal='None',posts=['Made a colourful veggie rice bowl today!','Trying a new pasta recipe this evening.'];
+function go(id,btn){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='saved')renderSaved();if(id==='discover')renderDiscover();if(id==='community')renderPosts();window.scrollTo(0,0)}
+function setGoal(btn,g){goal=g;document.querySelectorAll('#goals .pill,#profilegoals .pill').forEach(x=>x.classList.toggle('selected',x.textContent===g))}
+function card(r){let el=document.createElement('div');el.className='card';let row=document.createElement('div');row.className='recipe';let d=document.createElement('div');let h=document.createElement('h3');h.textContent=r.name;let p=document.createElement('p');p.className='muted';p.textContent=r.desc;let ing=document.createElement('p');ing.className='small';ing.textContent='Ingredients: '+r.ingredients.join(', ');d.append(h,p,ing);let b=document.createElement('button');b.className='secondary';b.textContent=saved.includes(r.name)?'Saved ✓':'Save';b.onclick=()=>{saved.includes(r.name)?saved=saved.filter(x=>x!==r.name):saved.push(r.name);b.textContent=saved.includes(r.name)?'Saved ✓':'Save'};row.append(d,b);el.append(row);return el}
+function searchMeals(){let q=document.getElementById('mealquery').value.trim().toLowerCase(),words=q.split(/[\s,]+/).filter(Boolean);let found=recipes.filter(r=>!q||words.every(w=>[r.name,...r.ingredients,...r.tags].join(' ').toLowerCase().includes(w)));if(q&&!found.length)found=recipes.filter(r=>r.ingredients.some(i=>words.some(w=>i.includes(w)))||r.name.toLowerCase().split(' ').some(w=>words.some(x=>w.includes(x))));let out=document.getElementById('mealresults');out.innerHTML='<h3 style="margin-top:18px">'+found.length+' meal ideas found</h3>';if(!found.length){out.textContent='No matches in this demo. Try a broader ingredient or dish name.';return}found.forEach(r=>out.append(card(r)))}
+function quick(q){document.getElementById('mealquery').value=q;searchMeals()}
+function searchIngredients(){let words=document.getElementById('ingredients').value.toLowerCase().split(/[\s,]+/).filter(Boolean);let found=recipes.filter(r=>words.some(w=>r.ingredients.some(i=>i.includes(w))));let out=document.getElementById('mealresults');out.innerHTML='<h3 style="margin-top:18px">Ideas using your ingredients</h3>';if(!found.length){out.textContent='No matches yet. Add a few ingredient names or try the search above.';return}found.forEach(r=>out.append(card(r)))}
+function renderDiscover(){let x=document.getElementById('discoverlist');x.innerHTML='';recipes.forEach(r=>x.append(card(r)))}
+function renderSaved(){let x=document.getElementById('savedlist');x.innerHTML='';let a=recipes.filter(r=>saved.includes(r.name));if(!a.length)x.textContent='No saved meals yet. Save a recipe from Meal Creator or Discover.';a.forEach(r=>x.append(card(r)))}
+function askAI(){let q=document.getElementById('ask').value.trim(),a=document.getElementById('answer');a.hidden=false;a.textContent=q?'Demo response: try telling Tavora the ingredients you have and what kind of meal you want. In the full app, this will connect to a live AI assistant.':'Type a question first.'}
+function renderPosts(){let x=document.getElementById('posts');x.innerHTML='';posts.forEach(t=>{let d=document.createElement('div');d.className='card';d.textContent=t;x.append(d)})}
+function addPost(){let t=document.getElementById('posttext').value.trim();if(t){posts.unshift(t);document.getElementById('posttext').value='';renderPosts()}}
+document.getElementById('photo').addEventListener('change',e=>{let f=e.target.files[0];if(f){let u=URL.createObjectURL(f);document.getElementById('photoout').innerHTML='<img class="preview" alt="Selected food photo" src="'+u+'"><p class="muted">Photo selected. Live food recognition is not connected in this prototype.</p>'}});
+renderDiscover();renderPosts();searchMeals();
+</script>
+</body></html>
