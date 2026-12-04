@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#f5f4ef" id="themeColorMeta">
+<title>Tavora — Food, your way</title>
+<style>
+:root{
+  color-scheme:light;
+  --bg:#f5f4ef;--card:#ffffff;--ink:#20231f;--muted:#646b63;
+  --accent:#426b54;--accent-ink:#ffffff;--line:#e1e4dc;--soft:#edf1ed;
+  --shadow:0 8px 24px rgba(20,35,25,.06);--focus:#315fdf;
+}
+:root[data-theme="dark"]{
+  color-scheme:dark;
+  --bg:#101114;--card:#1b1d22;--ink:#f5f6f8;--muted:#b7bdc8;
+  --accent:#4169d8;--accent-ink:#ffffff;--line:#373b45;--soft:#292d36;
+  --shadow:0 10px 28px rgba(0,0,0,.28);--focus:#9db7ff;
+}
+*{box-sizing:border-box}
+html{min-height:100%;background:var(--bg);scroll-behavior:smooth}
+body{min-height:100vh;margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;transition:background .2s ease,color .2s ease}
+header{padding:22px 18px 12px;max-width:900px;margin:auto}
+header h1{margin:0;font-size:29px;letter-spacing:-.5px;color:var(--ink)}
+header p{margin:3px 0;color:var(--muted)}
+main{width:100%;max-width:900px;margin:auto;padding:8px 16px calc(112px + env(safe-area-inset-bottom))}
+.screen{display:none}.screen.active{display:block}
+h2{font-size:22px;line-height:1.25;margin:14px 0 5px;color:var(--ink)}
+h3{font-size:17px;line-height:1.3;margin:0 0 5px;color:var(--ink)}
+p{color:var(--ink)}
+.muted{color:var(--muted);font-size:14px}
+.small{font-size:12px;color:var(--muted)}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.card{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:17px;padding:15px;margin:10px 0;box-shadow:var(--shadow)}
+.tile{min-height:112px;text-align:left;cursor:pointer;background:var(--card);color:var(--ink)}
+.tile b{display:block;margin:8px 0 3px;color:var(--ink)}
+.emoji{font-size:25px}
+button,.button{appearance:none;border:1px solid transparent;border-radius:12px;background:var(--accent);color:var(--accent-ink);padding:12px 15px;font:inherit;font-size:14px;font-weight:650;line-height:1.25;cursor:pointer;transition:background .15s ease,border-color .15s ease,transform .15s ease}
+button:active{transform:translateY(1px)}
+button.secondary{background:var(--soft);color:var(--ink);border-color:var(--line)}
+button.pill{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:30px;padding:9px 12px}
+button.pill.selected{background:var(--soft);border-color:var(--accent);color:var(--ink)}
+input,textarea,select{display:block;width:100%;min-width:0;margin:7px 0;padding:13px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--ink);font:inherit;accent-color:var(--accent)}
+input::placeholder,textarea::placeholder{color:var(--muted);opacity:1}
+select option{background:var(--card);color:var(--ink)}
+input[type="file"]{padding:10px;color:var(--ink)}
+input[type="checkbox"]{display:inline-block;width:18px;height:18px;vertical-align:middle;margin:0 7px 0 0}
+label{display:block;color:var(--ink);font-weight:550;margin:9px 0 4px}
+textarea{min-height:80px;resize:vertical}
+:focus-visible{outline:3px solid var(--focus);outline-offset:2px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.row>*{flex:1 1 auto}
+.pill.selected{font-weight:700}
+.tags{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.tag{font-size:11px;padding:4px 8px;border-radius:20px;background:var(--soft);color:var(--ink);border:1px solid var(--line)}
+.filtergrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.section-label{font-size:12px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.06em;margin:12px 0 4px}
+img.preview{display:block;width:100%;max-height:220px;object-fit:cover;border-radius:12px;margin-top:8px}
+.result-count{color:var(--muted);font-size:13px;margin:12px 0}
+nav{position:fixed;bottom:0;left:0;right:0;background:var(--card);border-top:1px solid var(--line);display:flex;justify-content:center;gap:5px;padding:8px 5px calc(8px + env(safe-area-inset-bottom));z-index:3}
+nav button{background:transparent;color:var(--muted);border-color:transparent;padding:9px 13px;font-size:13px;flex:1;max-width:170px;white-space:nowrap}
+nav button.active{background:var(--soft);color:var(--ink);border-color:var(--line)}
+.recipe{display:flex;justify-content:space-between;gap:10px;align-items:center}
+.recipe-main{display:flex;gap:11px;align-items:flex-start;min-width:0;flex:1}
+.recipe-thumb{width:88px;height:88px;flex:0 0 88px;object-fit:cover;border-radius:12px;background:var(--soft);display:block}
+.recipe-copy{min-width:0;overflow-wrap:anywhere}.recipe button{flex:0 0 auto;white-space:nowrap}
+@media(max-width:520px){header{padding:18px 16px 10px}main{padding-left:13px;padding-right:13px}.recipe{align-items:flex-start}.recipe-thumb{width:76px;height:76px;flex-basis:76px}.recipe{gap:7px}.recipe button{padding:9px 10px;font-size:12px}}
+@media(max-width:380px){.grid{gap:8px}.tile{padding:12px}nav{gap:2px}nav button{padding:8px 3px;font-size:11px}.filtergrid{grid-template-columns:1fr 1fr}.recipe-main{gap:8px}.recipe-thumb{width:64px;height:64px;flex-basis:64px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<header><h1>Tavora</h1><p>Your food, your way.</p></header>
+<main>
+<section id="home" class="screen active">
+<h2>What would you like to do?</h2><p class="muted">Discover dishes, use what you have and find your next favourite meal.</p>
+<div class="grid">
+<button class="card tile" onclick="go('scan')"><span class="emoji">📷</span><b>Scan food</b><span class="muted">Explore a meal from a photo</span></button>
+<button class="card tile" onclick="go('ai')"><span class="emoji">✨</span><b>AI mode</b><span class="muted">Describe what you're craving</span></button>
+<button class="card tile" onclick="go('creator')"><span class="emoji">🥗</span><b>Meal creator</b><span class="muted">Build ideas around your ingredients</span></button>
+<button class="card tile" onclick="go('discover')"><span class="emoji">🍽️</span><b>Find recipes</b><span class="muted">Explore cuisines from around the world</span></button>
+<button class="card tile" onclick="go('community')"><span class="emoji">💬</span><b>Community</b><span class="muted">Share food ideas</span></button>
+<button class="card tile" onclick="go('saved')"><span class="emoji">🔖</span><b>Saved meals</b><span class="muted">Your bookmarked recipes</span></button>
+</div>
+<div class="card"><h3>Your food preference</h3><p class="muted">Optional — choose what you'd like recipe suggestions to consider. You can change this any time.</p><div class="row" id="goals">
+<button class="pill" onclick="setGoal('Bulking')">Bulking</button><button class="pill" onclick="setGoal('Cutting')">Cutting</button><button class="pill" onclick="setGoal('Staying lean')">Staying lean</button><button class="pill selected" onclick="setGoal('None')">None</button>
+</div></div>
+</section>
+
+<section id="scan" class="screen"><h2>Scan food</h2><p class="muted">Choose a meal photo to try the demo flow.</p><input type="file" accept="image/*" id="photo"><div id="photoout"></div><div class="card"><b>Nutrition preview</b><p class="muted">This prototype can display your selected photo, but live food recognition and nutrition analysis are not connected yet. Any future estimate should be checked and edited by the user.</p><p>Example detected meal: chicken, rice and vegetables.</p><button onclick="alert('Demo only: live photo analysis is not connected yet.')">Try example analysis</button></div></section>
+
+<section id="ai" class="screen"><h2>AI mode</h2><p class="muted">Tell Tavora what you're craving, what ingredients you have, or what you'd like to avoid.</p>
+<textarea id="ask" placeholder="e.g. I want something creamy with chicken and pasta, but I don't have cream."></textarea>
+<div class="row"><button class="pill" onclick="fillAsk('I want something creamy and comforting')">Creamy & comforting</button><button class="pill" onclick="fillAsk('I fancy something spicy with chicken')">Spicy chicken</button><button class="pill" onclick="fillAsk('I want a pasta dish')">Pasta</button></div>
+<button onclick="askAI()">Ask Tavora</button><div id="answer" class="card" hidden></div></section>
+
+<section id="creator" class="screen"><h2>Meal creator</h2><p class="muted">Search by ingredient, dish, cuisine, texture or the kind of meal you fancy.</p>
+<input id="mealquery" placeholder="Try chicken breast, creamy pasta, Japanese or crunchy">
+<div class="row"><button onclick="searchMeals()">Find meals</button><button class="secondary" onclick="clearCreator()">Clear</button></div>
+<div class="tags"><button class="pill" onclick="quick('chicken breast')">Chicken</button><button class="pill" onclick="quick('creamy pasta')">Creamy pasta</button><button class="pill" onclick="quick('spicy')">Spicy</button><button class="pill" onclick="quick('vegetarian')">Vegetarian</button><button class="pill" onclick="quick('Japanese')">Japanese</button></div>
+<div class="section-label">Or use what you have</div>
+<textarea id="ingredients" placeholder="List ingredients, separated by commas — e.g. eggs, spinach, rice"></textarea><button class="secondary" onclick="searchIngredients()">Find ideas with my ingredients</button>
+<div id="mealresults"></div></section>
+
+<section id="discover" class="screen"><h2>Find recipes</h2><p class="muted">Explore dishes from different cuisines, see what they look like, and search in your own words.</p>
+<input id="discoverquery" placeholder="Search a dish, ingredient or craving — e.g. creamy, pasta, tacos">
+<div class="section-label">Cuisine</div><select id="cuisineFilter" onchange="renderDiscover()"><option value="">All cuisines</option><option>Italian</option><option>Indian</option><option>Chinese</option><option>Japanese</option><option>Korean</option><option>Mexican</option><option>Middle Eastern</option><option>Mediterranean</option><option>British</option><option>American</option><option>Thai</option><option>West African</option><option>Caribbean</option></select>
+<div class="filtergrid"><div><div class="section-label">Meal type</div><select id="typeFilter" onchange="renderDiscover()"><option value="">All meal types</option><option>Breakfast</option><option>Lunch</option><option>Dinner</option><option>Snack</option><option>Dessert</option></select></div><div><div class="section-label">Dietary preference</div><select id="dietFilter" onchange="renderDiscover()"><option value="">Any</option><option>Vegetarian</option><option>Vegan</option><option>Halal-friendly</option></select></div><div><div class="section-label">Cooking time</div><select id="timeFilter" onchange="renderDiscover()"><option value="">Any time</option><option value="20">20 minutes or less</option><option value="30">30 minutes or less</option><option value="45">45 minutes or less</option></select></div><div><div class="section-label">Difficulty</div><select id="difficultyFilter" onchange="renderDiscover()"><option value="">Any level</option><option>Easy</option><option>Medium</option></select></div></div>
+<div class="row"><button onclick="renderDiscover()">Search recipes</button><button class="secondary" onclick="clearDiscover()">Reset filters</button></div>
+<div id="discoverCount" class="result-count"></div><div id="discoverlist"></div>
+<p class="small">This is a starter demo catalogue, not every dish in the world. Recipes and dietary labels are examples; always check ingredients and preparation.</p>
+</section>
+
+<section id="community" class="screen"><h2>Community</h2><p class="muted">A small demo feed. Posts are only stored in this browser session.</p><textarea id="posttext" placeholder="Share a meal idea..."></textarea><button onclick="addPost()">Post</button><div id="posts"></div></section>
+<section id="saved" class="screen"><h2>Saved meals</h2><div id="savedlist"></div></section>
+
+<section id="profile" class="screen"><h2>Your profile</h2>
+<div class="card"><h3>Food preference</h3><p class="muted">Optional preference for recipe suggestions.</p><div class="row" id="profilegoals"><button class="pill" onclick="setGoal('Bulking')">Bulking</button><button class="pill" onclick="setGoal('Cutting')">Cutting</button><button class="pill" onclick="setGoal('Staying lean')">Staying lean</button><button class="pill selected" onclick="setGoal('None')">None</button></div></div>
+<div class="card"><h3>Appearance</h3><p class="muted">Choose how Tavora looks on this device.</p><select id="themeChoice" onchange="setTheme(this.value)"><option value="system">Use device setting</option><option value="light">Light mode</option><option value="dark">Dark mode</option></select></div>
+<div class="card"><h3>Preferences</h3><label>Dietary preference</label><select id="profileDiet"><option>No preference</option><option>Vegetarian</option><option>Vegan</option><option>Halal-friendly</option></select><label>Allergies or ingredients to avoid</label><input placeholder="Add any ingredients to avoid"><p class="small">Always check food packaging and ingredient labels. This demo cannot verify allergens or cross-contamination.</p><label><input type="checkbox" style="width:auto"> Keep my profile private</label></div></section>
+</main>
+<nav><button class="active" data-page="home" onclick="go('home')">⌂ Home</button><button data-page="discover" onclick="go('discover')">Discover</button><button data-page="community" onclick="go('community')">Community</button><button data-page="profile" onclick="go('profile')">Profile</button></nav>
+
+<script>
+const recipes=[
+{name:'Creamy Chicken Alfredo',cuisine:'Italian',ingredients:['chicken','pasta','milk','parmesan','garlic'],tags:['creamy','comforting','pasta','rich'],type:'Dinner',time:30,difficulty:'Easy',diet:[],desc:'A comforting chicken pasta with a smooth, cheesy sauce.'},
+{name:'Spaghetti Aglio e Olio',cuisine:'Italian',ingredients:['spaghetti','garlic','olive oil','chilli'],tags:['pasta','garlicky','spicy','quick','vegan'],type:'Dinner',time:20,difficulty:'Easy',diet:['Vegetarian','Vegan'],desc:'Simple spaghetti with garlic, olive oil and a little chilli.'},
+{name:'Margherita Pizza',cuisine:'Italian',ingredients:['pizza dough','tomato','mozzarella','basil'],tags:['cheesy','crispy','vegetarian'],type:'Dinner',time:35,difficulty:'Medium',diet:['Vegetarian'],desc:'Classic tomato, mozzarella and basil pizza.'},
+{name:'Mushroom Risotto',cuisine:'Italian',ingredients:['rice','mushrooms','stock','parmesan','onion'],tags:['creamy','comforting','vegetarian'],type:'Dinner',time:40,difficulty:'Medium',diet:['Vegetarian'],desc:'Creamy rice with mushrooms and parmesan.'},
+{name:'Butter Chicken',cuisine:'Indian',ingredients:['chicken','tomato','yogurt','cream','spices'],tags:['creamy','rich','mild','comforting'],type:'Dinner',time:40,difficulty:'Medium',diet:['Halal-friendly'],desc:'Tender chicken in a gently spiced tomato-based sauce.'},
+{name:'Chana Masala',cuisine:'Indian',ingredients:['chickpeas','tomato','onion','spices'],tags:['spicy','plant-based','vegan','comforting'],type:'Dinner',time:30,difficulty:'Easy',diet:['Vegetarian','Vegan','Halal-friendly'],desc:'Chickpeas simmered in a fragrant spiced tomato sauce.'},
+{name:'Palak Paneer',cuisine:'Indian',ingredients:['spinach','paneer','tomato','spices'],tags:['creamy','vegetarian','comforting'],type:'Dinner',time:35,difficulty:'Medium',diet:['Vegetarian'],desc:'Paneer in a smooth spinach sauce.'},
+{name:'Vegetable Fried Rice',cuisine:'Chinese',ingredients:['rice','egg','peas','carrot','soy sauce'],tags:['quick','savoury','vegetarian'],type:'Lunch',time:15,difficulty:'Easy',diet:['Vegetarian'],desc:'A quick rice stir-fry with vegetables and egg.'},
+{name:'Chicken & Broccoli Stir-fry',cuisine:'Chinese',ingredients:['chicken','broccoli','soy sauce','garlic','rice'],tags:['savoury','quick','high-protein'],type:'Dinner',time:25,difficulty:'Easy',diet:['Halal-friendly'],desc:'Chicken and broccoli tossed in a savoury sauce.'},
+{name:'Beef Noodle Soup',cuisine:'Chinese',ingredients:['beef','noodles','spring onion','ginger','stock'],tags:['warm','comforting','savoury'],type:'Dinner',time:45,difficulty:'Medium',diet:[],desc:'A warming noodle soup with beef, ginger and herbs.'},
+{name:'Chicken Katsu Curry',cuisine:'Japanese',ingredients:['chicken','rice','breadcrumbs','curry sauce'],tags:['crispy','crunchy','comforting'],type:'Dinner',time:40,difficulty:'Medium',diet:['Halal-friendly'],desc:'Crispy breaded chicken served with Japanese-style curry and rice.'},
+{name:'Miso Ramen',cuisine:'Japanese',ingredients:['noodles','miso','mushrooms','egg','spring onion'],tags:['warm','umami','comforting'],type:'Dinner',time:30,difficulty:'Medium',diet:['Vegetarian'],desc:'A savoury miso broth with noodles and toppings.'},
+{name:'Teriyaki Salmon Bowl',cuisine:'Japanese',ingredients:['salmon','rice','soy sauce','honey','cucumber'],tags:['sweet','savoury','fresh'],type:'Dinner',time:25,difficulty:'Easy',diet:[],desc:'Salmon glazed with a sweet-savoury sauce over rice.'},
+{name:'Bibimbap',cuisine:'Korean',ingredients:['rice','carrot','spinach','egg','gochujang'],tags:['spicy','colourful','savoury'],type:'Lunch',time:35,difficulty:'Medium',diet:['Vegetarian'],desc:'A Korean rice bowl with vegetables, egg and chilli paste.'},
+{name:'Korean Vegetable Pancakes',cuisine:'Korean',ingredients:['flour','spring onion','carrot','courgette'],tags:['crispy','crunchy','vegetarian'],type:'Snack',time:20,difficulty:'Easy',diet:['Vegetarian','Vegan'],desc:'Crisp savoury pancakes with vegetables.'},
+{name:'Chicken Tacos',cuisine:'Mexican',ingredients:['chicken','tortillas','lettuce','tomato','lime'],tags:['fresh','spicy','crunchy'],type:'Dinner',time:25,difficulty:'Easy',diet:['Halal-friendly'],desc:'Seasoned chicken with fresh toppings in soft tortillas.'},
+{name:'Bean Quesadillas',cuisine:'Mexican',ingredients:['tortillas','beans','cheese','pepper'],tags:['cheesy','crispy','vegetarian'],type:'Lunch',time:15,difficulty:'Easy',diet:['Vegetarian'],desc:'Toasted tortillas filled with beans, peppers and cheese.'},
+{name:'Chicken Shawarma Bowl',cuisine:'Middle Eastern',ingredients:['chicken','rice','cucumber','tomato','yogurt'],tags:['spiced','fresh','savoury'],type:'Dinner',time:30,difficulty:'Easy',diet:['Halal-friendly'],desc:'Spiced chicken with rice, salad and a yoghurt-style sauce.'},
+{name:'Falafel Wrap',cuisine:'Middle Eastern',ingredients:['chickpeas','flatbread','lettuce','tomato','tahini'],tags:['crunchy','fresh','plant-based'],type:'Lunch',time:30,difficulty:'Medium',diet:['Vegetarian','Vegan','Halal-friendly'],desc:'Crispy chickpea falafel with salad and tahini.'},
+{name:'Greek Salad',cuisine:'Mediterranean',ingredients:['cucumber','tomato','feta','olives','lettuce'],tags:['fresh','crunchy','vegetarian'],type:'Lunch',time:10,difficulty:'Easy',diet:['Vegetarian'],desc:'A fresh salad with feta, olives and crisp vegetables.'},
+{name:'Shakshuka',cuisine:'Mediterranean',ingredients:['eggs','tomato','pepper','onion','spices'],tags:['warm','spicy','vegetarian'],type:'Breakfast',time:25,difficulty:'Easy',diet:['Vegetarian'],desc:'Eggs gently cooked in a spiced tomato and pepper sauce.'},
+{name:'Cottage Pie',cuisine:'British',ingredients:['beef','potato','carrot','onion','stock'],tags:['comforting','warm'],type:'Dinner',time:55,difficulty:'Medium',diet:[],desc:'A savoury minced beef filling topped with mashed potato.'},
+{name:'Jacket Potato with Beans',cuisine:'British',ingredients:['potato','baked beans','cheese'],tags:['comforting','simple','vegetarian'],type:'Lunch',time:50,difficulty:'Easy',diet:['Vegetarian'],desc:'A baked potato with warm beans and optional cheese.'},
+{name:'Macaroni and Cheese',cuisine:'American',ingredients:['macaroni','milk','cheese','butter'],tags:['creamy','cheesy','comforting','pasta'],type:'Dinner',time:30,difficulty:'Easy',diet:['Vegetarian'],desc:'Macaroni in a smooth cheese sauce.'},
+{name:'Pancakes',cuisine:'American',ingredients:['flour','milk','egg','banana'],tags:['sweet','soft'],type:'Breakfast',time:20,difficulty:'Easy',diet:['Vegetarian'],desc:'Fluffy pancakes with fruit or your favourite toppings.'},
+{name:'Pad Thai',cuisine:'Thai',ingredients:['rice noodles','egg','tofu','peanuts','lime'],tags:['sweet','savoury','tangy'],type:'Dinner',time:30,difficulty:'Medium',diet:['Vegetarian'],desc:'Stir-fried rice noodles with a tangy sauce and toppings.'},
+{name:'Jollof Rice',cuisine:'West African',ingredients:['rice','tomato','pepper','onion','spices'],tags:['spicy','savoury','comforting'],type:'Dinner',time:45,difficulty:'Medium',diet:['Vegetarian','Vegan'],desc:'Rice cooked in a rich tomato and pepper base.'},
+{name:'Suya-Spiced Chicken Skewers',cuisine:'West African',ingredients:['chicken','peanut','ginger','spices'],tags:['spicy','smoky','grilled'],type:'Dinner',time:30,difficulty:'Easy',diet:['Halal-friendly'],desc:'Chicken skewers with a bold, nutty spice blend.'},
+{name:'Jerk Chicken Rice Bowl',cuisine:'Caribbean',ingredients:['chicken','rice','allspice','thyme','lime'],tags:['spicy','smoky','savoury'],type:'Dinner',time:35,difficulty:'Medium',diet:['Halal-friendly'],desc:'Jerk-seasoned chicken with rice and fresh sides.'},
+{name:'Caribbean Chickpea Curry',cuisine:'Caribbean',ingredients:['chickpeas','coconut milk','potato','spices'],tags:['creamy','spicy','vegan'],type:'Dinner',time:35,difficulty:'Easy',diet:['Vegetarian','Vegan'],desc:'Chickpeas and potato in a gently spiced coconut sauce.'},
+{name:'Fruit & Yogurt Bowl',cuisine:'Mediterranean',ingredients:['yogurt','berries','banana','honey'],tags:['sweet','fresh','quick'],type:'Breakfast',time:5,difficulty:'Easy',diet:['Vegetarian'],desc:'Yogurt topped with fruit and a little honey.'}
+];
+let saved=[],goal='None',posts=['Made a colourful veggie rice bowl today!','Trying a new pasta recipe this evening.'];
+const norm=s=>(s||'').toLowerCase().replace(/[^a-z0-9\s-]/g,' ').replace(/\s+/g,' ').trim();
+function go(id){document.querySelectorAll('.screen').forEach(x=>x.classList.toggle('active',x.id===id));document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x.dataset.page===id));if(id==='saved')renderSaved();if(id==='discover')renderDiscover();if(id==='community')renderPosts();window.scrollTo(0,0)}
+function setGoal(g){goal=g;document.querySelectorAll('#goals .pill,#profilegoals .pill').forEach(x=>x.classList.toggle('selected',x.textContent===g))}
+const imageCache={};
+function cuisineEmoji(c){return ({Italian:'🍝',Indian:'🍛',Chinese:'🥡',Japanese:'🍱',Korean:'🍚',Mexican:'🌮','Middle Eastern':'🥙',Mediterranean:'🥗',British:'🥧',American:'🍔',Thai:'🍜','West African':'🍚',Caribbean:'🍗'})[c]||'🍽️'}
+function setDishPlaceholder(img){const dark=document.documentElement.dataset.theme==='dark';const bg=dark?'#292d36':'#edf1ed';const fg=dark?'#f5f6f8':'#20231f';const emoji=img.dataset.emoji||'🍽️';img.src='data:image/svg+xml;charset=UTF-8,'+encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" width="120" height="120"><rect width="100%" height="100%" rx="12" fill="'+bg+'"/><text x="50%" y="57%" text-anchor="middle" font-size="48" fill="'+fg+'">'+emoji+'</text></svg>')}
+function refreshDishPlaceholders(){document.querySelectorAll('img.recipe-thumb[data-placeholder="true"]').forEach(setDishPlaceholder)}
+async function findDishImage(r,img){
+  if(imageCache[r.name]){img.dataset.placeholder='false';img.src=imageCache[r.name];img.hidden=false;return}
+  try{
+    const query=encodeURIComponent(r.name.replace(/&/g,'and'));
+    const response=await fetch('https://www.themealdb.com/api/json/v1/1/search.php?s='+query);
+    if(!response.ok)throw new Error('Image lookup unavailable');
+    const data=await response.json();
+    const meal=data.meals&&data.meals[0];
+    if(meal&&meal.strMealThumb){imageCache[r.name]=meal.strMealThumb;img.dataset.placeholder='false';img.src=meal.strMealThumb;img.alt='Photo of '+r.name;img.hidden=false;}
+  }catch(e){/* Keep the attractive cuisine placeholder if image lookup is unavailable. */}
+}
+function card(r){let el=document.createElement('div');el.className='card';let row=document.createElement('div');row.className='recipe';let main=document.createElement('div');main.className='recipe-main';let img=document.createElement('img');img.className='recipe-thumb';img.alt='Photo of '+r.name;img.loading='lazy';img.dataset.placeholder='true';img.dataset.emoji=cuisineEmoji(r.cuisine);setDishPlaceholder(img);let d=document.createElement('div');d.className='recipe-copy';let h=document.createElement('h3');h.textContent=r.name;let p=document.createElement('p');p.className='muted';p.textContent=r.desc;let ing=document.createElement('p');ing.className='small';ing.textContent='Ingredients: '+r.ingredients.join(', ');let meta=document.createElement('div');meta.className='tags';[r.cuisine,r.type,r.time+' min',r.difficulty,...r.diet].forEach(t=>{let s=document.createElement('span');s.className='tag';s.textContent=t;meta.append(s)});d.append(h,p,ing,meta);main.append(img,d);let b=document.createElement('button');b.className='secondary';b.textContent=saved.includes(r.name)?'Saved ✓':'Save';b.onclick=()=>{saved.includes(r.name)?saved=saved.filter(x=>x!==r.name):saved.push(r.name);b.textContent=saved.includes(r.name)?'Saved ✓':'Save'};row.append(main,b);el.append(row);findDishImage(r,img);return el}
+const searchable=r=>norm([r.name,r.cuisine,...r.ingredients,...r.tags,r.type,r.desc,...r.diet].join(' '));
+function matchQuery(r,q){q=norm(q);if(!q)return true;const text=searchable(r);const aliases={'creamy':['cream','cheese','milk','coconut'],'pasta':['pasta','spaghetti','macaroni','noodles'],'crunchy':['crispy','crunchy'],'spicy':['spicy','chilli','gochujang','jerk','suya'],'vegetarian':['vegetarian','vegan'],'vegan':['vegan'],'sweet':['sweet','honey','fruit'],'comforting':['comforting','warm','rich','cheesy'],'halal':['halal-friendly']};let terms=q.split(' ').filter(Boolean);return terms.some(term=>text.includes(term)||(aliases[term]||[]).some(a=>text.includes(a)))}
+function searchMeals(){let q=document.getElementById('mealquery').value.trim();let found=recipes.filter(r=>matchQuery(r,q));showResults(found,'mealresults',q?'Search results':'Popular meal ideas')}
+function quick(q){document.getElementById('mealquery').value=q;searchMeals()}
+function clearCreator(){document.getElementById('mealquery').value='';document.getElementById('ingredients').value='';searchMeals()}
+function searchIngredients(){let words=norm(document.getElementById('ingredients').value).split(' ').filter(Boolean);let found=recipes.filter(r=>words.some(w=>searchable(r).includes(w)));showResults(found,'mealresults','Ideas using your ingredients')}
+function showResults(found,id,label){let out=document.getElementById(id);out.innerHTML='';let h=document.createElement('h3');h.textContent=label+' · '+found.length+' found';out.append(h);if(!found.length){let p=document.createElement('p');p.className='muted';p.textContent='No exact demo match yet. Try a broader craving, cuisine or ingredient.';out.append(p);return}found.forEach(r=>out.append(card(r)))}
+function renderDiscover(){let q=document.getElementById('discoverquery').value;let cuisine=document.getElementById('cuisineFilter').value,type=document.getElementById('typeFilter').value,diet=document.getElementById('dietFilter').value,time=document.getElementById('timeFilter').value,diff=document.getElementById('difficultyFilter').value;let found=recipes.filter(r=>(!q||matchQuery(r,q))&&(!cuisine||r.cuisine===cuisine)&&(!type||r.type===type)&&(!diet||r.diet.includes(diet))&&(!time||r.time<=Number(time))&&(!diff||r.difficulty===diff));document.getElementById('discoverCount').textContent=found.length+' recipes in this demo catalogue';let x=document.getElementById('discoverlist');x.innerHTML='';if(!found.length){x.textContent='No matches with those filters. Try removing one filter or using a broader search.';return}found.forEach(r=>x.append(card(r)))}
+function clearDiscover(){['discoverquery','cuisineFilter','typeFilter','dietFilter','timeFilter','difficultyFilter'].forEach(id=>document.getElementById(id).value='');renderDiscover()}
+function renderSaved(){let x=document.getElementById('savedlist');x.innerHTML='';let a=recipes.filter(r=>saved.includes(r.name));if(!a.length){x.textContent='No saved meals yet. Save a recipe from Find Recipes or Meal Creator.';return}a.forEach(r=>x.append(card(r)))}
+function fillAsk(t){document.getElementById('ask').value=t}
+function askAI(){let q=document.getElementById('ask').value.trim(),a=document.getElementById('answer');a.hidden=false;a.innerHTML='';if(!q){a.textContent='Tell me what you fancy first.';return}let found=recipes.filter(r=>matchQuery(r,q));let words=norm(q).split(' ');let ingredientMatches=recipes.filter(r=>r.ingredients.some(i=>words.some(w=>w.length>2&&i.includes(w))));let picks=[...new Map([...found,...ingredientMatches].map(r=>[r.name,r])).values()].slice(0,5);let title=document.createElement('h3');title.textContent='Here are some ideas';let note=document.createElement('p');note.className='muted';note.textContent='Demo suggestions based on the words in your request. Live AI reasoning is not connected yet.';a.append(title,note);if(!picks.length){let p=document.createElement('p');p.textContent='I could not find a close match in the starter catalogue. Try naming an ingredient, cuisine or craving such as creamy, spicy or pasta.';a.append(p);return}picks.forEach(r=>a.append(card(r)));let tip=document.createElement('p');tip.className='small';tip.textContent='Missing an ingredient? Check the recipe and choose a suitable substitute only if it works for your dietary needs.';a.append(tip)}
+function renderPosts(){let x=document.getElementById('posts');x.innerHTML='';posts.forEach(t=>{let d=document.createElement('div');d.className='card';d.textContent=t;x.append(d)})}
+function addPost(){let t=document.getElementById('posttext').value.trim();if(t){posts.unshift(t);document.getElementById('posttext').value='';renderPosts()}}
+function setTheme(choice){localStorage.setItem('tavora-theme',choice);applyTheme()}
+function applyTheme(){let choice=localStorage.getItem('tavora-theme')||'system';let dark=choice==='dark'||(choice==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';let sel=document.getElementById('themeChoice');if(sel)sel.value=choice;let meta=document.getElementById('themeColorMeta');if(meta)meta.setAttribute('content',dark?'#101114':'#f5f4ef');refreshDishPlaceholders()}
+document.getElementById('photo').addEventListener('change',e=>{let f=e.target.files[0];if(f){let u=URL.createObjectURL(f);document.getElementById('photoout').innerHTML='<img class="preview" alt="Selected food photo" src="'+u+'"><p class="muted">Photo selected. Live food recognition is not connected in this prototype.</p>'}});
+document.getElementById('discoverquery').addEventListener('input',renderDiscover);
+const systemThemeQuery=window.matchMedia('(prefers-color-scheme: dark)');if(systemThemeQuery.addEventListener){systemThemeQuery.addEventListener('change',()=>{if((localStorage.getItem('tavora-theme')||'system')==='system')applyTheme()})}else if(systemThemeQuery.addListener){systemThemeQuery.addListener(()=>{if((localStorage.getItem('tavora-theme')||'system')==='system')applyTheme()})}
+renderDiscover();renderPosts();searchMeals();applyTheme();
+</script>
+</body></html>
